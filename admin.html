@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+    }
+    .header {
+      max-width: 1200px;
+      margin: 0 auto 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 28px;
+      color: #333;
+    }
+    .header-nav {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+    .btn-secondary:hover {
+      background: #f0f5ff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .stat-label {
+      color: #666;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      color: #667eea;
+    }
+    .table-wrapper {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 20px;
+      border-bottom: 2px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .loading {
+      padding: 60px 20px;
+      text-align: center;
+      color: #666;
+      font-size: 16px;
+    }
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin: 0 20px 20px;
+      border: 1px solid #f5c6cb;
+    }
+    .success {
+      background: #d4edda;
+      color: #155724;
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin: 0 20px 20px;
+      border: 1px solid #c3e6cb;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead {
+      background: #f8f9fa;
+    }
+    th {
+      padding: 15px 20px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+    td {
+      padding: 15px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+      font-size: 14px;
+    }
+    tr:hover {
+      background: #fafafa;
+    }
+    .no-data {
+      padding: 60px 20px;
+      text-align: center;
+      color: #999;
+    }
+    .nav-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+  <style>
+    /* Mobile adjustments for admin dashboard */
+    @media (max-width: 700px) {
+      .header { flex-direction:column; gap:10px; align-items:flex-start; }
+      .header-nav { width:100%; display:flex; gap:8px; justify-content:space-between; }
+      .stat-card { padding:18px; }
+      th, td { padding:10px; font-size:13px; }
+      .table-wrapper { overflow-x:auto; }
+      #userTable { width:100%; min-width:600px; }
+      .btn { padding:8px 10px; font-size:13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📊 Admin Dashboard</h1>
+    <div class="header-nav">
+      <button class="btn btn-secondary" onclick="location.href='register.html'">← Back to Register</button>
+      <button class="btn btn-primary" onclick="fetchUsers()">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Registrations</div>
+      <div class="stat-value" id="totalCount">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Last Updated</div>
+      <div class="stat-value" id="lastUpdate" style="font-size: 16px; color: #666;">—</div>
+    </div>
+  </div>
+
+  <div id="messageBox"></div>
+
+  <div class="table-wrapper">
+    <div class="table-header">
+      <h2 style="margin: 0; font-size: 18px;">Registrations</h2>
+      <button class="btn btn-primary" onclick="downloadExcel()">📥 Download Excel</button>
+    </div>
+    <div id="loadingBox" class="loading">Loading registrations...</div>
+    <div id="noDataBox" class="no-data" style="display: none;">No registrations yet.</div>
+    <table id="userTable" style="display: none;">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Level</th>
+          <th>Residence</th>
+          <th>Email</th>
+          <th>School</th>
+          <th style="width: 60px;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="userTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const API_USERS_URL = '/api/users';
+
+async function fetchUsers() {
+  const loadingBox = document.getElementById('loadingBox');
+  const userTable = document.getElementById('userTable');
+  const noDataBox = document.getElementById('noDataBox');
+  const userTableBody = document.getElementById('userTableBody');
+  const messageBox = document.getElementById('messageBox');
+  const totalCount = document.getElementById('totalCount');
+  const lastUpdate = document.getElementById('lastUpdate');
+
+  loadingBox.style.display = 'block';
+  userTable.style.display = 'none';
+  noDataBox.style.display = 'none';
+  messageBox.innerHTML = '';
+
+  try {
+    // Attach Basic Auth header from sessionStorage (set at login)
+    let headers = {};
+    const creds = sessionStorage.getItem('adminCredentials');
+    if (creds) headers['Authorization'] = 'Basic ' + creds;
+    const response = await fetch(API_USERS_URL, { headers });
+    const result = await response.json();
+
+    if (result.success && result.data) {
+      const users = result.data;
+
+      if (users.length === 0) {
+        noDataBox.style.display = 'block';
+      } else {
+        userTableBody.innerHTML = users.map(user => `
+          <tr>
+            <td>${escapeHtml(user.name || '')}</td>
+            <td>${escapeHtml(user.level || '')}</td>
+            <td>${escapeHtml(user.residence || '')}</td>
+            <td>${escapeHtml(user.email || '')}</td>
+            <td>${escapeHtml(user.school || '')}</td>
+            <td><button class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="deleteUser(${user.id}, '${escapeHtml(user.name)}')">🗑 Delete</button></td>
+          </tr>
+        `).join('');
+
+        totalCount.textContent = users.length;
+        const now = new Date().toLocaleTimeString();
+        lastUpdate.textContent = now;
+
+        userTable.style.display = 'table';
+      }
+    } else {
+      messageBox.innerHTML = `<div class="error">✗ ${result.error || 'Failed to load registrations'}</div>`;
+    }
+  } catch (error) {
+    messageBox.innerHTML = `<div class="error">✗ Network error: ${error.message}</div>`;
+    console.error('Fetch error:', error);
+  } finally {
+    loadingBox.style.display = 'none';
+  }
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text || '';
+  return div.innerHTML;
+}
+
+async function deleteUser(id, name) {
+  if (!confirm(`Are you sure you want to delete "${name}"?`)) return;
+
+  try {
+    const creds = sessionStorage.getItem('adminCredentials');
+    const headers = creds ? { 'Authorization': 'Basic ' + creds } : {};
+    const response = await fetch(`${API_USERS_URL}/${id}`, { method: 'DELETE', headers });
+    const result = await response.json();
+
+    if (result.success) {
+      const messageBox = document.getElementById('messageBox');
+      messageBox.innerHTML = `<div class="success">✓ User "${name}" deleted successfully.</div>`;
+      setTimeout(fetchUsers, 1000);
+    } else {
+      alert('Error: ' + (result.error || 'Failed to delete user'));
+    }
+  } catch (error) {
+    alert('Network error: ' + error.message);
+  }
+}
+
+async function downloadExcel() {
+  try {
+    const creds = sessionStorage.getItem('adminCredentials');
+    const headers = creds ? { 'Authorization': 'Basic ' + creds } : {};
+    const res = await fetch('/api/users/download/excel', { headers });
+    if (!res.ok) return alert('Download failed: ' + res.statusText);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'registrations.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('Download error: ' + err.message);
+  }
+}
+
+// Load on page load
+window.addEventListener('load', fetchUsers);
+
+// Auto-refresh every 30 seconds
+setInterval(fetchUsers, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - [Church Name]</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' fill='%232563eb'/><circle cx='32' cy='20' r='8' fill='%23ffffff'/></svg>">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-logo">
+    <svg width="48" height="48" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="24" height="24" rx="4" fill="#2563eb" />
+      <path d="M6 12c1.5-2 4-3 6-3s4.5 1 6 3v5H6v-5z" fill="#fff" opacity="0.95"/>
+      <circle cx="12" cy="7" r="2" fill="#fff" />
+    </svg>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="register.html" class="btn-nav">Register</a></li>
+    <li><a href="admin-login.html" class="btn-nav">Logout</a></li>
+  </ul>
+</nav>
+
+<section class="dashboard-section">
+  <h2>Admin Dashboard</h2>
+  <table class="dashboard-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Level</th>
+        <th>Residence</th>
+        <th>Email</th>
+        <th>Message</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <button onclick="downloadCSV()" class="btn-primary">Download CSV</button>
+</section>
+
+<script>
+// Dummy data for demo (replace with sheet fetch if needed)
+const registrations = [
+  {name:'John Doe', level:'200', residence:'Accra', email:'john@example.com', message:'Hello'},
+  {name:'Jane Smith', level:'300', residence:'Kumasi', email:'jane@example.com', message:''},
+];
+
+const tableBody = document.getElementById('tableBody');
+registrations.forEach(r=>{
+  const row = document.createElement('tr');
+  Object.values(r).forEach(val=>{
+    const td = document.createElement('td');
+    td.textContent = val;
+    row.appendChild(td);
+  });
+  tableBody.appendChild(row);
+});
+
+function downloadCSV(){
+  let csv = 'Name,Level,Residence,Email,Message\n';
+  registrations.forEach(r=>{ csv += `${r.name},${r.level},${r.residence},${r.email},${r.message}\n`; });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'registrations.csv';
+  link.click();
+}
+</script>
+
+</body>
+</html>
